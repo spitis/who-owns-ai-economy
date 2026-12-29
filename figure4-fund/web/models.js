@@ -7,179 +7,105 @@
 
   const YEARS = 50;
   const DCF_HORIZON = 400;
-  const MARKET0 = 62.1857e12;
   const GDP0 = 32e12;
-  const POPULATION0 = 342e6;
-  const POPULATION_GROWTH = 0.004;
-  const LABOR_SHARE0 = 0.55;
+  const POP0 = 342e6;
+  const POP_GROWTH = 0.004;
   const PAYOUT0_GDP_SHARE = 1.5 / 32.0;
+  const LABOR_SHARE0 = 0.55;
+  const LABOR_DECAY = 1.0 / 20.0;
   const WAGE_TO_PAYOUT = 0.5;
+  const MCAP_GDP_MARK = (62.2 / 32.0) * 0.8;
+
   const SCENARIOS = [
-    { key: "baseline", label: "baseline", growth: 0.018,
-      discountRate: 0.055, laborFloor: 0.45 },
-    { key: "moderate", label: "moderate AI", growth: 0.030,
-      discountRate: 0.0625, laborFloor: 0.35 },
-    { key: "strong", label: "strong AI", growth: 0.040,
-      discountRate: 0.070, laborFloor: 0.30 }
+    { key: "baseline", label: "baseline", growth: 0.018, discountRate: 0.055, laborFloor: 0.45 },
+    { key: "moderate", label: "moderate AI", growth: 0.030, discountRate: 0.0625, laborFloor: 0.35 },
+    { key: "strong", label: "strong AI", growth: 0.040, discountRate: 0.070, laborFloor: 0.30 }
   ];
 
-  function laborShare(year, floor) {
-    return floor + (LABOR_SHARE0 - floor) * Math.exp(-year / 20.0);
-  }
+  function simulate(scenario, opts) {
+    const o = Object.assign({
+      years: YEARS,
+      base: 1.0,
+      kappa: WAGE_TO_PAYOUT,
+      taxCap: 0.04,
+      reserveCap: 0.20,
+      ordinaryDilution: 0.0,
+      offset: "grand",
+      fixedTax: null
+    }, opts || {});
 
-  function levyRate(labor) {
-    const shift = Math.max(0.0, LABOR_SHARE0 - labor);
-    const raw = 0.01 + 0.03 * Math.pow(shift / 0.25, 1.5);
-    return Math.min(0.04, Math.max(0.01, raw));
-  }
-
-  function retirementRouting(year) {
-    return 1.0 - (1.0 / 3.0) * Math.exp(-year / 25.0);
-  }
-
-  function advanceOwnership(publicShare, marketValue, statutoryRate, year,
-      cashIncome) {
-    const avoidance = 0.10 + 2.0 * statutoryRate;
-    const effectiveRate = statutoryRate * (1.0 - avoidance);
-    const routing = retirementRouting(year);
-    const shareAfterIssuance =
-      (1.0 - effectiveRate) * publicShare + effectiveRate * routing;
-    const netTaxTransfer = (shareAfterIssuance - publicShare) * marketValue;
-    const early = 0.035 * publicShare * marketValue + 0.25 * netTaxTransfer;
-    const mature = cashIncome + netTaxTransfer;
-    const weight = 1.0 / (1.0 + Math.exp(-(year - 22.0) / 6.0));
-    const payout = (1.0 - weight) * early + weight * mature;
-    const endingShare = shareAfterIssuance +
-      (cashIncome - payout) / marketValue;
-    return {
-      qStart: publicShare,
-      qPlus: shareAfterIssuance,
-      qEnd: endingShare,
-      avoidance,
-      effectiveRate,
-      routing,
-      netTaxTransfer,
-      cashIncome,
-      payout
-    };
-  }
-
-  function simulateSimple(scenario, years) {
-    years = years === undefined ? YEARS : years;
-    let publicShare = 0.0;
-    const rows = [];
-    for (let year = 1; year <= years; year += 1) {
-      const labor = laborShare(year, scenario.laborFloor);
-      const statutoryRate = levyRate(labor);
-      const marketValue = MARKET0 * Math.pow(1.0 + scenario.growth, year);
-      const gdp = GDP0 * Math.pow(1.0 + scenario.growth, year);
-      const corporatePayout = (PAYOUT0_GDP_SHARE +
-        WAGE_TO_PAYOUT * (LABOR_SHARE0 - labor)) * gdp;
-      const cashIncome = publicShare * corporatePayout;
-      const event = advanceOwnership(
-        publicShare, marketValue, statutoryRate, year, cashIncome);
-      const population = POPULATION0 *
-        Math.pow(1.0 + POPULATION_GROWTH, year);
-      rows.push(Object.assign(event, {
-        year,
-        marketCap: marketValue,
-        gdp,
-        marketGdpRatio: marketValue / gdp,
-        corporatePayout,
-        payoutYield: corporatePayout / marketValue,
-        perCapitaPayout: event.payout / population,
-        population,
-        statutoryRate
-      }));
-      publicShare = event.qEnd;
-    }
-    return rows;
-  }
-
-  function economicPaths(scenario) {
+    const L = new Array(DCF_HORIZON + 1);
+    const tau = new Array(DCF_HORIZON + 1);
+    const eff = new Array(DCF_HORIZON + 1);
+    const gdp = new Array(DCF_HORIZON + 1);
     const payout = new Array(DCF_HORIZON + 1);
-    const statutoryRate = new Array(DCF_HORIZON + 1);
-    const avoidance = new Array(DCF_HORIZON + 1);
-    const effectiveRate = new Array(DCF_HORIZON + 1);
-    for (let year = 0; year <= DCF_HORIZON; year += 1) {
-      const labor = laborShare(year, scenario.laborFloor);
-      const gdp = GDP0 * Math.pow(1.0 + scenario.growth, year);
-      payout[year] = (PAYOUT0_GDP_SHARE +
-        WAGE_TO_PAYOUT * (LABOR_SHARE0 - labor)) * gdp;
-      statutoryRate[year] = levyRate(labor);
-      avoidance[year] = 0.10 + 2.0 * statutoryRate[year];
-      effectiveRate[year] = year === 0 ? 0.0 :
-        statutoryRate[year] * (1.0 - avoidance[year]);
-    }
-    return { payout, statutoryRate, avoidance, effectiveRate };
-  }
 
-  function valuePaths(payout, effectiveRate, discountRate) {
-    const policy = new Array(DCF_HORIZON + 1).fill(0.0);
-    const noLevy = new Array(DCF_HORIZON + 1).fill(0.0);
-    for (let year = DCF_HORIZON - 1; year >= 0; year -= 1) {
-      policy[year] = (payout[year + 1] +
-        (1.0 - effectiveRate[year + 1]) * policy[year + 1]) /
-        (1.0 + discountRate);
-      noLevy[year] = (payout[year + 1] + noLevy[year + 1]) /
-        (1.0 + discountRate);
+    for (let t = 0; t <= DCF_HORIZON; t += 1) {
+      L[t] = scenario.laborFloor + (LABOR_SHARE0 - scenario.laborFloor) * Math.exp(-t * LABOR_DECAY);
+      const shift = Math.max(0.0, LABOR_SHARE0 - L[t]);
+      tau[t] = o.fixedTax == null
+        ? Math.min(0.01 + 0.03 * Math.pow(shift / 0.25, 1.5), o.taxCap)
+        : o.fixedTax;
+      eff[t] = t === 0 ? 0.0 : tau[t] * (1.0 - (0.1 + 2.0 * tau[t]));
+      gdp[t] = GDP0 * Math.pow(1.0 + scenario.growth, t);
+      payout[t] = (PAYOUT0_GDP_SHARE * o.base + o.kappa * (LABOR_SHARE0 - L[t])) * gdp[t];
     }
-    return { policy, noLevy };
-  }
 
-  function simulateDcf(scenario, years) {
-    years = years === undefined ? YEARS : years;
-    const paths = economicPaths(scenario);
-    const values = valuePaths(
-      paths.payout, paths.effectiveRate, scenario.discountRate);
-    let publicShare = 0.0;
+    const eTaxed = new Float64Array(DCF_HORIZON + 1);
+    const eUntaxed = new Float64Array(DCF_HORIZON + 1);
+    for (let t = DCF_HORIZON - 1; t >= 0; t -= 1) {
+      eTaxed[t] = (payout[t + 1] + (1.0 - eff[t + 1]) * (1.0 - o.ordinaryDilution) * eTaxed[t + 1]) / (1.0 + scenario.discountRate);
+      eUntaxed[t] = (payout[t + 1] + (1.0 - o.ordinaryDilution) * eUntaxed[t + 1]) / (1.0 + scenario.discountRate);
+    }
+
+    let q = 0.0;
+    let capYear = null;
     const rows = [];
-    for (let year = 1; year <= years; year += 1) {
-      const marketValue = values.policy[year];
-      const cashIncome = publicShare * paths.payout[year];
-      const event = advanceOwnership(
-        publicShare, marketValue, paths.statutoryRate[year], year, cashIncome);
-      const population = POPULATION0 *
-        Math.pow(1.0 + POPULATION_GROWTH, year);
-      rows.push(Object.assign(event, {
-        year,
-        marketValue,
-        corporatePayout: paths.payout[year],
-        perCapitaPayout: event.payout / population,
-        population,
-        statutoryRate: paths.statutoryRate[year]
-      }));
-      publicShare = event.qEnd;
+    for (let t = 1; t <= o.years; t += 1) {
+      const rho = o.offset === "perm" ? 2.0 / 3.0
+        : o.offset === "none" ? 1.0
+        : 1.0 - (1.0 / 3.0) * Math.exp(-t / 25.0);
+      const pop = POP0 * Math.pow(1.0 + POP_GROWTH, t);
+      const cash = (q * payout[t]) / pop;
+      const raw = (1.0 - eff[t]) * (1.0 - o.ordinaryDilution) * q + eff[t] * rho;
+      const excess = o.reserveCap == null ? 0.0 : Math.max(0.0, raw - o.reserveCap);
+      if (capYear === null && o.reserveCap != null && raw >= o.reserveCap) capYear = t;
+      q = o.reserveCap == null ? raw : Math.min(raw, o.reserveCap);
+      const nav = (excess * MCAP_GDP_MARK * gdp[t]) / pop;
+      const dcf = (excess * eTaxed[t]) / pop;
+      rows.push({
+        year: t,
+        stake: q,
+        cash,
+        equityGrant: excess,
+        grantNav: nav,
+        combinedTotal: cash + nav,
+        grantDcf: dcf,
+        combinedDcf: cash + dcf,
+        statutoryRate: tau[t]
+      });
     }
+
     return {
       rows,
-      markdown: 1.0 - values.policy[0] / values.noLevy[0]
+      capYear,
+      tau50: tau[o.years],
+      dcfMarkdown: 1.0 - eTaxed[0] / eUntaxed[0]
     };
   }
 
   function crossingYear(rows, level) {
-    let previousYear = 0.0;
-    let previousValue = 0.0;
+    let prevY = 0.0;
+    let prevV = 0.0;
     for (const row of rows) {
-      if (previousValue < level && level <= row.perCapitaPayout) {
-        return previousYear + (level - previousValue) /
-          (row.perCapitaPayout - previousValue);
+      if (prevV < level && level <= row.combinedTotal) {
+        return prevY + (level - prevV) / (row.combinedTotal - prevV);
       }
-      previousYear = row.year;
-      previousValue = row.perCapitaPayout;
+      prevY = row.year;
+      prevV = row.combinedTotal;
     }
     return null;
   }
 
-  return {
-    YEARS,
-    DCF_HORIZON,
-    MARKET0,
-    SCENARIOS,
-    simulateSimple,
-    economicPaths,
-    valuePaths,
-    simulateDcf,
-    crossingYear
-  };
+  return { YEARS, DCF_HORIZON, MCAP_GDP_MARK, SCENARIOS, simulate, crossingYear };
 }));

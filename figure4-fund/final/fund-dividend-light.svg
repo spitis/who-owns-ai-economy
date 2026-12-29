@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 520" width="920" height="520">
+<rect width="920" height="520" fill="#ffffff"/>
+<text x="74" y="34" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="21" font-weight="700" fill="#1a1a1a">How long it takes to build a UBI-scale owner&#x27;s dividend</text>
+<text x="74" y="58" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="13.5" fill="#666666">Annual transfer per U.S. person (real 2026 $): 20% fund cap, cash payouts + in-kind surplus shares</text>
+<line x1="74" y1="456.0" x2="710" y2="456.0" stroke="#e4e4e2" stroke-width="1"/>
+<text x="64" y="460.0" text-anchor="end" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="12" fill="#777777">$0</text>
+<line x1="74" y1="410.0" x2="710" y2="410.0" stroke="#e4e4e2" stroke-width="1"/>
+<text x="64" y="414.0" text-anchor="end" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="12" fill="#777777">$5k</text>
+<line x1="74" y1="364.0" x2="710" y2="364.0" stroke="#e4e4e2" stroke-width="1"/>
+<text x="64" y="368.0" text-anchor="end" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="12" fill="#777777">$10k</text>
+<line x1="74" y1="318.0" x2="710" y2="318.0" stroke="#e4e4e2" stroke-width="1"/>
+<text x="64" y="322.0" text-anchor="end" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="12" fill="#777777">$15k</text>
+<line x1="74" y1="272.0" x2="710" y2="272.0" stroke="#e4e4e2" stroke-width="1"/>
+<text x="64" y="276.0" text-anchor="end" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="12" fill="#777777">$20k</text>
+<line x1="74" y1="226.0" x2="710" y2="226.0" stroke="#e4e4e2" stroke-width="1"/>
+<text x="64" y="230.0" text-anchor="end" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="12" fill="#777777">$25k</text>
+<line x1="74" y1="180.0" x2="710" y2="180.0" stroke="#e4e4e2" stroke-width="1"/>
+<text x="64" y="184.0" text-anchor="end" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="12" fill="#777777">$30k</text>
+<line x1="74" y1="134.0" x2="710" y2="134.0" stroke="#e4e4e2" stroke-width="1"/>
+<text x="64" y="138.0" text-anchor="end" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="12" fill="#777777">$35k</text>
+<line x1="74" y1="88.0" x2="710" y2="88.0" stroke="#e4e4e2" stroke-width="1"/>
+<text x="64" y="92.0" text-anchor="end" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="12" fill="#777777">$40k</text>
+<text x="74.0" y="480" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="12" fill="#777777">0</text>
+<text x="201.2" y="480" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="12" fill="#777777">10</text>
+<text x="328.4" y="480" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="12" fill="#777777">20</text>
+<text x="455.6" y="480" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="12" fill="#777777">30</text>
+<text x="582.8" y="480" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="12" fill="#777777">40</text>
+<text x="710.0" y="480" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="12" fill="#777777">50</text>
+<text x="392.0" y="504" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="12.5" fill="#666666">Years after enactment</text>
+<line x1="74" y1="134.0" x2="710" y2="134.0" stroke="#a93226" stroke-width="1.6" stroke-dasharray="7 5"/>
+<text x="82" y="127.0" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="12" font-weight="600" fill="#a93226">$35k cash-income reference</text>
+<polyline fill="none" stroke="#7a7a7a" stroke-width="2.8" points="74.0,456.0 86.7,456.0 99.4,455.7 112.2,455.4 124.9,455.1 137.6,454.7 150.3,454.2 163.0,453.7 175.8,453.2 188.5,452.7 201.2,452.1 213.9,451.4 226.6,450.7 239.4,450.0 252.1,449.2 264.8,448.3 277.5,447.5 290.2,446.5 303.0,445.6 315.7,444.6 328.4,443.5 341.1,442.4 353.8,441.3 366.6,440.1 379.3,438.8 392.0,437.6 404.7,434.1 417.4,417.7 430.2,416.8 442.9,415.8 455.6,414.9 468.3,413.9 481.0,413.0 493.8,412.0 506.5,411.0 519.2,410.1 531.9,409.1 544.6,408.1 557.4,407.1 570.1,406.2 582.8,405.2 595.5,404.2 608.2,403.2 621.0,402.1 633.7,401.1 646.4,400.1 659.1,399.1 671.8,398.0 684.6,397.0 697.3,396.0 710.0,394.9"/>
+<circle cx="404.7" cy="434.1" r="4.5" fill="#7a7a7a" stroke="#ffffff" stroke-width="1.5"/>
+<text x="722" y="392.9" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="13" font-weight="700" fill="#7a7a7a">baseline: $6,642</text>
+<text x="722" y="408.9" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11.5" fill="#666666">($3,470 cash + $3,172 shares)</text>
+<polyline fill="none" stroke="#4385BE" stroke-width="2.8" points="74.0,456.0 86.7,456.0 99.4,455.7 112.2,455.3 124.9,454.8 137.6,454.2 150.3,453.5 163.0,452.7 175.8,451.8 188.5,450.7 201.2,449.5 213.9,448.1 226.6,446.6 239.4,445.0 252.1,443.1 264.8,441.1 277.5,438.9 290.2,436.5 303.0,434.0 315.7,431.2 328.4,428.3 341.1,425.1 353.8,393.2 366.6,389.8 379.3,386.8 392.0,383.8 404.7,380.6 417.4,377.4 430.2,374.2 442.9,370.9 455.6,367.5 468.3,364.0 481.0,360.5 493.8,356.8 506.5,353.1 519.2,349.4 531.9,345.5 544.6,341.6 557.4,337.6 570.1,333.5 582.8,329.3 595.5,325.0 608.2,320.7 621.0,316.2 633.7,311.6 646.4,307.0 659.1,302.2 671.8,297.3 684.6,292.3 697.3,287.2 710.0,282.0"/>
+<circle cx="353.8" cy="393.2" r="4.5" fill="#4385BE" stroke="#ffffff" stroke-width="1.5"/>
+<text x="722" y="280.0" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="13" font-weight="700" fill="#4385BE">moderate AI: $18,910</text>
+<text x="722" y="296.0" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11.5" fill="#666666">($9,318 cash + $9,592 shares)</text>
+<polyline fill="none" stroke="#DA702C" stroke-width="2.8" points="74.0,456.0 86.7,456.0 99.4,455.7 112.2,455.2 124.9,454.6 137.6,453.9 150.3,453.0 163.0,452.0 175.8,450.7 188.5,449.2 201.2,447.5 213.9,445.5 226.6,443.2 239.4,440.7 252.1,437.8 264.8,434.6 277.5,431.0 290.2,427.1 303.0,422.8 315.7,418.1 328.4,385.6 341.1,369.6 353.8,364.4 366.6,359.0 379.3,353.4 392.0,347.6 404.7,341.7 417.4,335.5 430.2,329.1 442.9,322.5 455.6,315.6 468.3,308.6 481.0,301.2 493.8,293.7 506.5,285.8 519.2,277.7 531.9,269.4 544.6,260.7 557.4,251.7 570.1,242.5 582.8,232.9 595.5,223.0 608.2,212.8 621.0,202.2 633.7,191.2 646.4,179.9 659.1,168.1 671.8,156.0 684.6,143.4 697.3,130.5 710.0,117.0"/>
+<circle cx="328.4" cy="385.6" r="4.5" fill="#DA702C" stroke="#ffffff" stroke-width="1.5"/>
+<text x="722" y="115.0" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="13" font-weight="700" fill="#DA702C">strong AI: $36,846</text>
+<text x="722" y="131.0" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11.5" fill="#666666">($17,604 cash + $19,242 shares)</text>
+<text x="74" y="510" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11" fill="#666666">Dots mark the year the fund hits its 20% stake cap (yr 20 strong AI, yr 22 moderate, yr 26 baseline).</text>
+</svg>

@@ -9,66 +9,53 @@ function parseCsv(filename) {
   const fields = lines[0].split(",");
   return lines.slice(1).map(line => {
     const values = line.split(",");
-    return Object.fromEntries(fields.map((field, index) => [field, values[index]]));
+    return Object.fromEntries(fields.map((field, idx) => [field, values[idx]]));
   });
 }
 
-function close(actual, expected, tolerance, label) {
-  if (Math.abs(actual - expected) > tolerance) {
+function close(actual, expected, tol, label) {
+  if (Math.abs(actual - expected) > tol) {
     throw new Error(`${label}: got ${actual}, expected ${expected}`);
   }
 }
 
-function nullableClose(actual, expectedText, tolerance, label) {
-  if (expectedText === "") {
-    if (actual !== null) throw new Error(`${label}: got ${actual}, expected null`);
-  } else close(actual, Number(expectedText), tolerance, label);
-}
-
 const root = path.resolve(__dirname, "..");
-const expectedScenarios = [
-  [0.018, 0.055, 0.45], [0.030, 0.0625, 0.35], [0.040, 0.070, 0.30]
-];
-if (JSON.stringify(models.SCENARIOS.map(row =>
-    [row.growth, row.discountRate, row.laborFloor])) !==
-    JSON.stringify(expectedScenarios)) {
-  throw new Error("published scenario definitions are out of sync");
-}
-const results = parseCsv(path.join(root, "final", "results.csv"));
-for (const scenario of models.SCENARIOS) {
-  const rows = models.simulateSimple(scenario);
-  const goldenRows = results.filter(row =>
-    row.model === "simple_fixed_market_gdp" && row.scenario === scenario.label);
-  for (const golden of goldenRows) {
-    const actual = rows[Number(golden.year) - 1];
-    close(actual.perCapitaPayout, Number(golden.per_capita_payout), 1e-6,
-      `simple ${scenario.label} y${golden.year} payout`);
-    close(actual.qEnd, Number(golden.public_ownership_q), 5e-10,
-      `simple ${scenario.label} y${golden.year} ownership`);
-  }
-  nullableClose(models.crossingYear(rows, 10000), goldenRows[0].crossing_year_10000,
-    1e-6, `simple ${scenario.label} $10k crossing`);
-  nullableClose(models.crossingYear(rows, 35000), goldenRows[0].crossing_year_35000,
-    1e-6, `simple ${scenario.label} $35k crossing`);
+const rowsCsv = parseCsv(path.join(root, "final", "results.csv"));
+const byKey = Object.fromEntries(models.SCENARIOS.map(s => [s.label, s]));
+
+const variantOpts = {
+  capped_20_indexed: { reserveCap: 0.20 },
+  capped_20_fixed1: { reserveCap: 0.20, fixedTax: 0.01 },
+  capped_20_dil1: { reserveCap: 0.20, ordinaryDilution: 0.01 },
+  capped_20_perm_shield: { reserveCap: 0.20, offset: "perm" },
+  passthrough_0: { reserveCap: 0.0 },
+  capped_40: { reserveCap: 0.40 },
+  uncapped: { reserveCap: null }
+};
+
+const groups = new Map();
+for (const row of rowsCsv) {
+  const k = `${row.variant}||${row.scenario}`;
+  if (!groups.has(k)) groups.set(k, []);
+  groups.get(k).push(row);
 }
 
-for (const scenario of models.SCENARIOS) {
-  const result = models.simulateDcf(scenario);
-  const goldenRows = results.filter(row =>
-    row.model === "payout_dcf" && row.scenario === scenario.label);
-  for (const golden of goldenRows) {
-    const actual = result.rows[Number(golden.year) - 1];
-    close(actual.perCapitaPayout, Number(golden.per_capita_payout), 1e-6,
-      `dcf ${scenario.label} y${golden.year} payout`);
-    close(actual.qEnd, Number(golden.public_ownership_q), 5e-10,
-      `dcf ${scenario.label} y${golden.year} ownership`);
+for (const [k, goldenRows] of groups.entries()) {
+  const [variant, scenLabel] = k.split("||");
+  const res = models.simulate(byKey[scenLabel], variantOpts[variant]);
+  for (const g of goldenRows) {
+    const actual = res.rows[Number(g.year) - 1];
+    close(actual.stake, Number(g.stake), 1e-9, `${k} y${g.year} stake`);
+    close(actual.cash, Number(g.cash), 1e-5, `${k} y${g.year} cash`);
+    close(actual.equityGrant, Number(g.equity_grant), 1e-9, `${k} y${g.year} equityGrant`);
+    close(actual.grantNav, Number(g.grant_nav), 1e-5, `${k} y${g.year} grantNav`);
+    close(actual.grantDcf, Number(g.grant_dcf), 1e-5, `${k} y${g.year} grantDcf`);
   }
-  close(result.markdown, Number(goldenRows[0].dcf_markdown), 5e-10,
-    `dcf ${scenario.label} markdown`);
-  nullableClose(models.crossingYear(result.rows, 10000), goldenRows[0].crossing_year_10000,
-    1e-6, `dcf ${scenario.label} $10k crossing`);
-  nullableClose(models.crossingYear(result.rows, 35000), goldenRows[0].crossing_year_35000,
-    1e-6, `dcf ${scenario.label} $35k crossing`);
+  close(res.dcfMarkdown, Number(goldenRows[0].dcf_markdown), 1e-9, `${k} dcf_markdown`);
+  const expectedCap = goldenRows[0].cap_year === "" ? null : Number(goldenRows[0].cap_year);
+  if (res.capYear !== expectedCap) {
+    throw new Error(`${k} capYear: got ${res.capYear}, expected ${expectedCap}`);
+  }
 }
 
-console.log("JS golden tests passed for both models");
+console.log(`JS golden tests passed across ${groups.size} scenario/variant series (${rowsCsv.length} annual rows)`);

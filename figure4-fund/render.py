@@ -1,143 +1,112 @@
 #!/usr/bin/env python3
-"""Render separate Figure 4 assets for the two model alternatives."""
+"""Render light and dark SVG/PNG assets for Figure 4."""
 
 from __future__ import annotations
 
-import html
 from pathlib import Path
+import figure4 as model
 
-W, H = 1400, 900
-X0, X1, Y0, Y1 = 150.0, W - 40.0, H - 100.0, 150.0
-YMAX = 60_000.0
-
-THEMES = {
-    "light": dict(bg="#fefefe", title="#1a1a1a", text="#555", note="#777",
-                  grid="#dadada", axis="#999", base="#7a7a7a",
-                  act="#4385BE", agg="#DA702C", bench="#a93226"),
-    "dark": dict(bg="#1C1C1D", title="#e6e6e3", text="#b4b4b2", note="#999",
-                 grid="#3a3a3c", axis="#8a8a8a", base="#aaa",
-                 act="#6aa6dd", agg="#e08a4c", bench="#e8978a"),
-}
-
-MODEL_META = {
-    "simple": dict(
-        filename="fund-dividend-simple",
-        subtitle="U.S. analysis · Listed-market proxy held at its opening ratio to GDP",
-        desc=("Simple labor-linked cash-yield Figure 4 alternative. U.S. public dividends in "
-              "three AI scenarios, using an approximately $62.186 trillion "
-              "listed-market proxy and a rising payout yield as labor share falls.")),
-    "dcf": dict(
-        filename="fund-dividend-dcf",
-        subtitle="U.S. analysis · Payout-valued DCF with permanent-policy pricing",
-        desc=("Payout-valued DCF used for Figure 4. U.S. public dividends in "
-              "three AI scenarios, using an explicit ownership "
-              "ledger and permanent dilution in the valuation kernel.")),
-}
+try:
+    from cairosvg import svg2png as _cairosvg_png
+except ImportError:
+    _cairosvg_png = None
 
 
-def x(year: float) -> float:
-    return X0 + year / 50.0 * (X1 - X0)
+def render_svg_to_png(svg: str, out_path: Path, output_width: int = 1400) -> None:
+    if _cairosvg_png is not None:
+        _cairosvg_png(bytestring=svg.encode(), write_to=str(out_path), output_width=output_width)
+        return
+    import cairo
+    import gi
+
+    gi.require_version("Rsvg", "2.0")
+    from gi.repository import Rsvg
+
+    handle = Rsvg.Handle.new_from_data(svg.encode("utf-8"))
+    ok, w, h = handle.get_intrinsic_size_in_pixels()
+    if not ok or w <= 0 or h <= 0:
+        dim = handle.get_dimensions()
+        w, h = float(dim.width), float(dim.height)
+    scale = output_width / w
+    out_w = int(round(output_width))
+    out_h = int(round(h * scale))
+    surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, out_w, out_h)
+    ctx = cairo.Context(surface)
+    viewport = Rsvg.Rectangle()
+    viewport.x = 0
+    viewport.y = 0
+    viewport.width = out_w
+    viewport.height = out_h
+    handle.render_document(ctx, viewport)
+    surface.write_to_png(str(out_path))
 
 
-def y(value: float) -> float:
-    return Y0 + min(value, YMAX) / YMAX * (Y1 - Y0)
+def make_figure4_svg(dark: bool) -> str:
+    colors = {
+        "bg": "#1c1c1d" if dark else "#ffffff",
+        "title": "#e6e6e3" if dark else "#1a1a1a",
+        "sub": "#a6a6a3" if dark else "#666666",
+        "grid": "#343438" if dark else "#e4e4e2",
+        "axis": "#8a8a88" if dark else "#777777",
+        "bench": "#e8978a" if dark else "#a93226",
+        "baseline": "#aaaaaa" if dark else "#7a7a7a",
+        "moderate": "#6aa6dd" if dark else "#4385BE",
+        "strong": "#e08a4c" if dark else "#DA702C",
+    }
+    w, h = 920, 520
+    left, right, top, bottom = 74, 710, 88, 456
+    ymax = 40000.0
 
+    def sx(yr: float) -> float:
+        return left + (yr / model.YEARS) * (right - left)
 
-def model_results(source, model_name: str) -> list[tuple[dict, list[dict]]]:
-    if model_name == "simple":
-        return [(scenario, source.simulate_simple(scenario))
-                for scenario in source.SCENARIOS]
-    return [(scenario, source.simulate_dcf(scenario)["rows"])
-            for scenario in source.SCENARIOS]
+    def sy(val: float) -> float:
+        return bottom - (min(val, ymax) / ymax) * (bottom - top)
 
-
-def svg_document(source, model_name: str, theme: str) -> str:
-    colors, meta = THEMES[theme], MODEL_META[model_name]
-    results = model_results(source, model_name)
-    body = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img">',
-        f'  <title>{html.escape("How fast can a labor-indexed tax fund a livable dividend?")}</title>',
-        f'  <desc>{html.escape(meta["desc"])}</desc>',
-        "  <metadata>",
-        f'    <model-basis>{html.escape(meta["subtitle"])}</model-basis>',
-        "  </metadata>",
-        "  <style>",
-        f"    .title {{ fill:{colors['title']};font:600 30px system-ui,sans-serif }}",
-        f"    .subtitle {{ fill:{colors['note']};font:19px system-ui,sans-serif }}",
-        f"    .axistext {{ fill:{colors['text']};font:20px system-ui,sans-serif }}",
-        "    .label { font:600 21px system-ui,sans-serif }",
-        f"    .note {{ fill:{colors['note']};font:italic 18px system-ui,sans-serif }}",
-        f"    .grid {{ stroke:{colors['grid']};stroke-width:1.5 }}",
-        f"    .axis {{ stroke:{colors['axis']};stroke-width:1.5 }}",
-        f"    .benchmark {{ stroke:{colors['bench']};stroke-width:2.8;stroke-dasharray:10 7 }}",
-        "    .curve { fill:none;stroke-width:4;stroke-linejoin:round;stroke-linecap:round }",
-        "  </style>",
-        f'  <rect width="{W}" height="{H}" fill="{colors["bg"]}"/>',
-        f'  <text class="title" x="{W/2:.0f}" y="54" text-anchor="middle">How fast can a labor-indexed tax fund a livable dividend?</text>',
-        f'  <text class="subtitle" x="{W/2:.0f}" y="88" text-anchor="middle">{html.escape(meta["subtitle"])}</text>',
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}">',
+        f'<rect width="{w}" height="{h}" fill="{colors["bg"]}"/>',
+        f'<text x="{left}" y="34" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="21" font-weight="700" fill="{colors["title"]}">How long it takes to build a UBI-scale owner&#x27;s dividend</text>',
+        f'<text x="{left}" y="58" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="13.5" fill="{colors["sub"]}">Annual transfer per U.S. person (real 2026 $): 20% fund cap, cash payouts + in-kind surplus shares</text>',
     ]
-    for value in range(0, 60_001, 10_000):
-        yy = y(value)
-        label = "$0" if value == 0 else f"${value // 1000}k"
-        body.extend([
-            f'  <line class="grid" x1="{X0}" y1="{yy:.1f}" x2="{X1}" y2="{yy:.1f}"/>',
-            f'  <text class="axistext" x="{X0-14}" y="{yy+7:.1f}" text-anchor="end">{label}</text>',
-        ])
-    body.append(f'  <line class="axis" x1="{X0}" y1="{Y0}" x2="{X1}" y2="{Y0}"/>')
-    for year in range(0, 51, 10):
-        body.append(f'  <text class="axistext" x="{x(year):.1f}" y="{Y0+36}" text-anchor="middle">{year}</text>')
-    body.extend([
-        f'  <text class="axistext" x="{(X0+X1)/2:.1f}" y="{Y0+76}" text-anchor="middle">Years after the tax is enacted</text>',
-        f'  <text class="axistext" x="46" y="{(Y0+Y1)/2:.1f}" text-anchor="middle" transform="rotate(-90 46 {(Y0+Y1)/2:.1f})">Dividend per person (real 2026 $)</text>',
-        f'  <line class="benchmark" x1="{X0}" y1="{y(35000):.1f}" x2="{X1}" y2="{y(35000):.1f}"/>',
-        f'  <text class="label" fill="{colors["bench"]}" x="{X0+16}" y="{y(35000)-12:.1f}">Livable income (~$35k)</text>',
-    ])
-    keys = (("baseline", "base"), ("moderate", "act"), ("strong", "agg"))
-    for (scenario, rows), (_, color_key) in zip(results, keys):
-        points = " ".join(f"{x(row['year']):.2f},{y(row['per_capita_payout']):.2f}"
-                          for row in rows)
-        color = colors[color_key]
-        body.append(f'  <polyline class="curve" stroke="{color}" points="{points}"/>')
-        last = rows[-1]
-        label_lift = 40 if scenario["key"] == "strong" else 12
-        body.append(f'  <text class="label" fill="{color}" x="{X1-8}" y="{y(last["per_capita_payout"])-label_lift:.1f}" text-anchor="end">{html.escape(scenario["label"])}&#8201;·&#8201;${last["per_capita_payout"]:,.0f}</text>')
-    strong_rows = results[-1][1]
-    for year in (25, 50):
-        row = strong_rows[year - 1]
-        body.append(f'  <circle cx="{x(year):.1f}" cy="{y(row["per_capita_payout"]):.1f}" r="6" fill="{colors["agg"]}"/>')
-        if year == 25:
-            note_x = x(year) - 14
-            note_y = y(row["per_capita_payout"]) - 16
-        else:
-            # Treat terminal ownership as the second line of the endpoint
-            # annotation, between the lifted scenario label and the path.
-            note_x = X1 - 8
-            note_y = y(row["per_capita_payout"]) - 12
-        body.append(f'  <text class="note" x="{note_x:.1f}" y="{note_y:.1f}" text-anchor="end">fund owns {row["q_end"]:.0%}</text>')
-    body.append("</svg>\n")
-    return "\n".join(body)
+    for v in range(0, 45000, 5000):
+        y = sy(v)
+        parts.append(f'<line x1="{left}" y1="{y:.1f}" x2="{right}" y2="{y:.1f}" stroke="{colors["grid"]}" stroke-width="1"/>')
+        lbl = f"${v // 1000}k" if v else "$0"
+        parts.append(f'<text x="{left - 10}" y="{y + 4:.1f}" text-anchor="end" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="12" fill="{colors["axis"]}">{lbl}</text>')
+    for yr in range(0, 51, 10):
+        x = sx(yr)
+        parts.append(f'<text x="{x:.1f}" y="{bottom + 24}" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="12" fill="{colors["axis"]}">{yr}</text>')
+    parts.append(f'<text x="{(left + right) / 2:.1f}" y="{bottom + 48}" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="12.5" fill="{colors["sub"]}">Years after enactment</text>')
+
+    yb = sy(35000)
+    parts.append(f'<line x1="{left}" y1="{yb:.1f}" x2="{right}" y2="{yb:.1f}" stroke="{colors["bench"]}" stroke-width="1.6" stroke-dasharray="7 5"/>')
+    parts.append(f'<text x="{left + 8}" y="{yb - 7:.1f}" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="12" font-weight="600" fill="{colors["bench"]}">$35k cash-income reference</text>')
+
+    for scen in model.SCENARIOS:
+        res = model.simulate(scen)
+        col = colors[scen["key"]]
+        pts = ["{:.1f},{:.1f}".format(sx(0), sy(0))] + [
+            "{:.1f},{:.1f}".format(sx(r["year"]), sy(r["combined_total"])) for r in res["rows"]
+        ]
+        parts.append(f'<polyline fill="none" stroke="{col}" stroke-width="2.8" points="{" ".join(pts)}"/>')
+        cy = res["cap_year"]
+        if cy:
+            cr = res["rows"][cy - 1]
+            parts.append(f'<circle cx="{sx(cy):.1f}" cy="{sy(cr["combined_total"]):.1f}" r="4.5" fill="{col}" stroke="{colors["bg"]}" stroke-width="1.5"/>')
+        last = res["rows"][-1]
+        ly = sy(last["combined_total"])
+        parts.append(f'<text x="{right + 12}" y="{ly - 2:.1f}" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="13" font-weight="700" fill="{col}">{scen["label"]}: ${last["combined_total"]:,.0f}</text>')
+        parts.append(f'<text x="{right + 12}" y="{ly + 14:.1f}" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11.5" fill="{colors["sub"]}">(${last["cash"]:,.0f} cash + ${last["grant_nav"]:,.0f} shares)</text>')
+
+    parts.append(f'<text x="{left}" y="{h - 10}" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11" fill="{colors["sub"]}">Dots mark the year the fund hits its 20% stake cap (yr 20 strong AI, yr 22 moderate, yr 26 baseline).</text>')
+    parts.append("</svg>")
+    return "\n".join(parts) + "\n"
 
 
-def write_assets(source, output_dir: str | Path) -> list[Path]:
-    import cairosvg
-
-    destination = Path(output_dir)
-    destination.mkdir(parents=True, exist_ok=True)
-    written = []
-    for model_name, meta in MODEL_META.items():
-        for theme in THEMES:
-            svg = svg_document(source, model_name, theme)
-            base = destination / f"{meta['filename']}-{theme}"
-            svg_path, png_path = base.with_suffix(".svg"), base.with_suffix(".png")
-            svg_path.write_text(svg)
-            cairosvg.svg2png(bytestring=svg.encode(), write_to=str(png_path),
-                             output_width=W, output_height=H)
-            written.extend((svg_path, png_path))
-    return written
-
-
-if __name__ == "__main__":
-    import figure4
-
-    for path in write_assets(figure4, Path(__file__).with_name("final")):
-        print(f"wrote {path}")
+def render_all(out_dir: Path) -> None:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for dark, suffix in ((False, "light"), (True, "dark")):
+        svg = make_figure4_svg(dark)
+        (out_dir / f"fund-dividend-{suffix}.svg").write_text(svg)
+        render_svg_to_png(svg, out_dir / f"fund-dividend-{suffix}.png", output_width=1400)

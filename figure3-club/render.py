@@ -84,7 +84,7 @@ class SVG:
     def doc(self):
         return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img">\n'
                 '<title>How much each economy would collect under the club</title>\n'
-                '<desc>Annual collections under a one-percent levy on large firms, '
+                '<desc>Annual collections under a one-percent share tax on large firms, '
                 'showing four member economies and two holdouts.</desc>\n'
                 f'<rect x="0" y="0" width="{W}" height="{H}" fill="{self.c["bg"]}"/>\n'
                 + "\n".join(self.b) + "\n</svg>\n")
@@ -271,7 +271,7 @@ def render_theme(model, theme, V, S, buckets, blong, tau, cap, anchors,
     s.text(W/2, 52, "How much each economy would collect under the club",
            F_TITLE, c["ttl"], "middle", 600)
     s.text(W/2, 84,
-           "An annual 1% levy on large firms, apportioned by where each firm "
+           "An annual 1% share tax on large firms, apportioned by where each firm "
            "sells. Every member collects from covered firms worldwide.",
            F_SUB, c["note"], "middle", 400, italic=True)
 
