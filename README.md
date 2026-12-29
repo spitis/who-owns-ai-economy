@@ -8,6 +8,19 @@ Code and data behind the two computed figures in
 | [`figure3-club/`](figure3-club/) | **Figure 3**, the enforcement-club ledger | What each country collects as it joins a club that taxes large firms according to where they sell, and what a holdout leaves on the table |
 | [`figure4-fund/`](figure4-fund/) | **Figure 4**, the capped-fund dividend paths | A fifty-year owner's dividend per U.S. person under three AI scenarios, combining cash payouts from a 20%-capped public fund with in-kind surplus share grants |
 
+## How the figure bases relate
+
+Figure 3 is a one-year allocation snapshot over $126.693 trillion of worldwide
+listed equity: $62.186 trillion in the United States and $64.507 trillion
+elsewhere. Private firms are excluded because no comprehensive,
+internationally comparable valuation series is available.
+
+Figure 4 models the domestic base alone: large U.S.-listed firms, where a 1%
+gross charge on the $62.2 trillion listed-value anchor is $622 billion. Its
+headline in-kind share-grant valuation holds covered market value at
+`(62.2 / 32) * 0.8 = 1.555` times GDP, with a discounted-cash-flow valuation
+computed alongside it as a sensitivity.
+
 ## Quickstart
 
 Python 3.10 or later is required. Node.js is optional and is used only for the
