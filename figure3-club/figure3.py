@@ -4,7 +4,7 @@
 In the published essay this is Figure 3 (the fund-dividend simulation in
 `../figure4-fund/` is Figure 4).
 
-The club levy: a member set collects an annual charge tau * (covered market
+The club share tax: a member set collects an annual charge tau * (covered market
 value) from every large firm, apportioned by the DESTINATION of the firm's
 sales. Shares of the charge matching sales into non-member markets are
 divided pro-rata among members (by their claimed shares of that firm), until
@@ -103,7 +103,7 @@ BUCKET_LONG = {
 }
 N = len(BUCKETS)
 
-TAU = 0.01              # levy floor (the essay's 1% floor)
+TAU = 0.01              # tax floor (the essay's 1% floor)
 CAP_MULT = 3.0          # collection cap: cap_mult * member-market sales slice
 VALUE_BASIS = "mktcap"  # "mktcap" (observed) or "payout" (Figure 4 anchor)
 
@@ -117,11 +117,9 @@ VALUE_BASIS = "mktcap"  # "mktcap" (observed) or "payout" (Figure 4 anchor)
 # available for every market. All sources are in DATA.md.
 V_MKTCAP = np.array([62.19, 11.06, 4.40, 10.12, 16.31, 22.63])  # US EU UK JKT CN RoW
 
-# Fund-figure payout anchor: scale all covered values by the ratio of the
-# fund model's post-markdown baseline US value (E_mkt_0 = $48.7676T,
-# from simulate_dcf(SCENARIOS[0])["market_value"][0] in
-# ../figure4-fund/figure4.py) to observed US cap.
-PAYOUT_RATIO = 48.76764884328553 / 62.19   # ~0.784 payout-anchored scaling
+# Fund-figure payout-DCF anchor: scale all covered values by the ratio of
+# Figure 4's baseline DCF post-tax U.S. value ($48.7676T) to observed U.S. cap.
+PAYOUT_RATIO = 48.76764884328553 / 62.19   # ~0.784 baseline-DCF scaling
 
 # ---- Sales matrix S[listed-market group, destination], rows sum to 1 --------
 # Constructed vectors; anchors, per-cell reasoning, and rough uncertainty
@@ -201,7 +199,7 @@ def universes():
 
 def report():
     print("=" * 78)
-    print("CLUB LEVY  (tau=%.0f%%, cap=%gx member slice, basis=%s)"
+    print("CLUB SHARE TAX  (tau=%.0f%%, cap=%gx member slice, basis=%s)"
           % (TAU * 100, CAP_MULT, VALUE_BASIS))
     print("=" * 78)
     for ulabel, (V, S) in universes().items():

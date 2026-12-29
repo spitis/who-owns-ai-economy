@@ -2,9 +2,9 @@
 
 This directory contains the simulation behind Figure 3 of
 ["Who Owns the AI Economy?"](https://silviupitis.com/blog/2026/who-owns-the-ai-economy/).
-The essay proposes an annual levy on large corporations, paid in newly issued
+The essay proposes an annual share tax on large corporations, paid in newly issued
 non-voting shares and enforced through market access. Each member collects a
-share of the levy according to the firm's sales into its market, wherever the
+share of the tax according to the firm's sales into its market, wherever the
 firm is based.
 
 The model places listed-company value into six market buckets: the United
@@ -42,8 +42,9 @@ firm group and for all 64 possible membership sets.
   the collection to $1,226 billion. The corresponding uncollected charge on
   Chinese firms is $90 billion at 3x, $114 billion at 2x, and $41 billion at
   5x.
-- Scaling market values to the Figure 4 baseline post-levy valuation reduces
-  every dollar flow by 21.6% without changing its allocation.
+- Scaling market values to Figure 4's baseline DCF post-tax valuation reduces
+  every dollar flow by 21.6% (vs. 20% under Figure 4's headline post-tax mark)
+  without changing its allocation.
 
 ## Scope and limitations
 

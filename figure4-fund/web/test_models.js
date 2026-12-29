@@ -58,4 +58,13 @@ for (const [k, goldenRows] of groups.entries()) {
   }
 }
 
+const strong1 = models.simulate(byKey["strong AI"], { base: 1.0 });
+const strong15 = models.simulate(byKey["strong AI"], { base: 1.5 });
+close(
+  strong15.rows[49].grantNav,
+  strong1.rows[49].grantNav * 1.5,
+  1e-5,
+  "base=1.5 scales grantNav proportionally"
+);
+
 console.log(`JS golden tests passed across ${groups.size} scenario/variant series (${rowsCsv.length} annual rows)`);

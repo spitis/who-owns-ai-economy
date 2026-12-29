@@ -44,8 +44,9 @@ python3 figure4.py --render
 node web/test_models.js
 ```
 
-Rendering the PNG assets requires Cairo / librsvg (or `cairosvg`). The numerical
-reports and tests use only the Python standard library.
+Rendering the PNG assets requires Cairo / librsvg (or `cairosvg`). Figure 4's
+numerical reports and tests use only the Python standard library; Figure 3 uses
+`numpy`.
 
 ## AI Disclosure
 

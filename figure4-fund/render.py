@@ -53,7 +53,7 @@ def make_figure4_svg(dark: bool) -> str:
         "moderate": "#6aa6dd" if dark else "#4385BE",
         "strong": "#e08a4c" if dark else "#DA702C",
     }
-    w, h = 920, 520
+    w, h = 920, 548
     left, right, top, bottom = 74, 710, 88, 456
     ymax = 40000.0
 
@@ -77,7 +77,7 @@ def make_figure4_svg(dark: bool) -> str:
     for yr in range(0, 51, 10):
         x = sx(yr)
         parts.append(f'<text x="{x:.1f}" y="{bottom + 24}" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="12" fill="{colors["axis"]}">{yr}</text>')
-    parts.append(f'<text x="{(left + right) / 2:.1f}" y="{bottom + 48}" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="12.5" fill="{colors["sub"]}">Years after enactment</text>')
+    parts.append(f'<text x="{(left + right) / 2:.1f}" y="{bottom + 46}" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="12.5" fill="{colors["sub"]}">Years after enactment</text>')
 
     yb = sy(35000)
     parts.append(f'<line x1="{left}" y1="{yb:.1f}" x2="{right}" y2="{yb:.1f}" stroke="{colors["bench"]}" stroke-width="1.6" stroke-dasharray="7 5"/>')
@@ -99,7 +99,7 @@ def make_figure4_svg(dark: bool) -> str:
         parts.append(f'<text x="{right + 12}" y="{ly - 2:.1f}" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="13" font-weight="700" fill="{col}">{scen["label"]}: ${last["combined_total"]:,.0f}</text>')
         parts.append(f'<text x="{right + 12}" y="{ly + 14:.1f}" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11.5" fill="{colors["sub"]}">(${last["cash"]:,.0f} cash + ${last["grant_nav"]:,.0f} shares)</text>')
 
-    parts.append(f'<text x="{left}" y="{h - 10}" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11" fill="{colors["sub"]}">Dots mark the year the fund hits its 20% stake cap (yr 20 strong AI, yr 22 moderate, yr 26 baseline).</text>')
+    parts.append(f'<text x="{left}" y="{h - 14}" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11" fill="{colors["sub"]}">Dots mark the year the fund hits its 20% stake cap (yr 20 strong AI, yr 22 moderate, yr 26 baseline).</text>')
     parts.append("</svg>")
     return "\n".join(parts) + "\n"
 

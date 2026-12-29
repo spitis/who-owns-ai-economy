@@ -77,6 +77,16 @@ class Figure4Tests(unittest.TestCase):
         self.assertLess(cross, 49.0)
         self.assertAlmostEqual(res["dcf_markdown"], 0.476, delta=0.005)
 
+    def test_covered_base_scales_mark_and_cash(self):
+        base1 = m.simulate(m.SCENARIOS[2], base=1.0)
+        base15 = m.simulate(m.SCENARIOS[2], base=1.5)
+        self.assertAlmostEqual(
+            base15["rows"][-1]["grant_nav"],
+            base1["rows"][-1]["grant_nav"] * 1.5,
+            places=6,
+        )
+        self.assertGreater(base15["rows"][-1]["cash"], base1["rows"][-1]["cash"])
+
 
 if __name__ == "__main__":
     unittest.main()

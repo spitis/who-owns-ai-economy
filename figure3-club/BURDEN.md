@@ -1,7 +1,7 @@
-# Who bears the levy and who collects it
+# Who bears the share tax and who collects it
 
 Figure 3 assigns annual collections according to where firms sell. Investors
-bear the initial markdown according to the equity they own when the levy
+bear the initial markdown according to the equity they own when the share tax
 becomes credible. This note estimates the resulting difference for the United
 States. The Figure 3 allocation uses only sales destinations.
 
@@ -27,7 +27,7 @@ different definitions and dates.
 Americans are assigned 81.6% of the charge on U.S. firms. Their $12.1 trillion
 of foreign equity equals 18.8% of the model's $64.5 trillion foreign base, so
 they are also assigned 18.8% of the charge on foreign firms. Collections come
-from the Figure 3 simulation. The amounts are annual levy equivalents at the
+from the Figure 3 simulation. The amounts are annual share-tax equivalents at the
 1% floor, in billions of dollars:
 
 | Club stage | US collects | Americans bear | US net |
@@ -36,7 +36,7 @@ from the Figure 3 simulation. The amounts are annual levy equivalents at the
 | US + EU + UK + JKT | 655 | 609 | +46 |
 | Global | 473 | 629 | -156 |
 
-The burden would arrive principally as a one-time markdown when the levy became
+The burden would arrive principally as a one-time markdown when the tax became
 credible. The annual equivalents make it comparable with collections. They
 show a large U.S. surplus while the club is partial, near balance in the
 published club, and a net contribution under global membership.

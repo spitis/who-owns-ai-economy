@@ -9,12 +9,12 @@ Hong Kong (`CN`), and the rest of the world (`RoW`).
 
 | Parameter | Value | Status |
 |---|---:|---|
-| Levy floor (`TAU`) | 1% of equity value | Policy choice in the essay |
+| Tax floor (`TAU`) | 1% of equity value | Policy choice in the essay |
 | Collection cap (`CAP_MULT`) | 3 times the member-market sales share | Illustrative design choice. The report also tests 2x and 5x. |
 | Value date | End of 2024 | Empirical snapshot |
 
 The published figure uses observed market values. The optional `payout`
-sensitivity scales them by 0.784, the ratio of Figure 4's baseline post-levy
+sensitivity scales them by 0.784, the ratio of Figure 4's baseline DCF post-tax
 valuation to the observed U.S. value below.
 
 ## Covered market values

@@ -129,7 +129,7 @@ def simulate(
         if cap_year is None and reserve_cap is not None and raw >= reserve_cap:
             cap_year = t
         q = raw if reserve_cap is None else min(raw, reserve_cap)
-        nav = (excess * MCAP_GDP_MARK * gdp[t]) / pop
+        nav = (excess * MCAP_GDP_MARK * base * gdp[t]) / pop
         dcf = (excess * e_taxed[t]) / pop
         rows.append(
             dict(

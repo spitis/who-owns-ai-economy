@@ -71,7 +71,7 @@
       const excess = o.reserveCap == null ? 0.0 : Math.max(0.0, raw - o.reserveCap);
       if (capYear === null && o.reserveCap != null && raw >= o.reserveCap) capYear = t;
       q = o.reserveCap == null ? raw : Math.min(raw, o.reserveCap);
-      const nav = (excess * MCAP_GDP_MARK * gdp[t]) / pop;
+      const nav = (excess * MCAP_GDP_MARK * o.base * gdp[t]) / pop;
       const dcf = (excess * eTaxed[t]) / pop;
       rows.push({
         year: t,
