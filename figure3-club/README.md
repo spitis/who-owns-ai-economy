@@ -43,7 +43,7 @@ firm group and for all 64 possible membership sets.
   Chinese firms is $90 billion at 3x, $114 billion at 2x, and $41 billion at
   5x.
 - Scaling market values to Figure 4's baseline DCF post-tax U.S. valuation
-  ($48.8T / $62.2T = 0.784, a 21.6% reduction relative to observed end-2024
+  ($48.77T / $62.19T ≈ 0.784, a 21.6% reduction relative to observed end-2024
   market cap, compared with a 27.7% markdown relative to untaxed baseline DCF
   and 20% under Figure 4's headline post-tax mark) reduces every dollar flow by
   21.6% without changing its allocation.
